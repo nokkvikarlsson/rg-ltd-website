@@ -221,8 +221,29 @@
     color: var(--muted);
     font-size: 13px;
   }
+  .fun-facts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin: 20px 0 0;
+  }
+  .fun-facts .highlight h3 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .fun-facts .highlight p {
+    font-size: 15px;
+    color: var(--ink);
+    font-weight: 600;
+  }
   @media (max-width: 560px) {
     .stats-row {
+      grid-template-columns: 1fr;
+    }
+    .fun-facts {
       grid-template-columns: 1fr;
     }
   }
@@ -295,6 +316,24 @@
     <ol class="leaderboard" id="leaderboard-list">
       <li class="leaderboard-status">Loading live stats&hellip;</li>
     </ol>
+    <div class="fun-facts" id="fun-facts" style="display:none;">
+      <div class="highlight">
+        <h3>Average score</h3>
+        <p id="fact-avg">—</p>
+      </div>
+      <div class="highlight">
+        <h3>Most dedicated</h3>
+        <p id="fact-dedicated">—</p>
+      </div>
+      <div class="highlight">
+        <h3>Marathon run</h3>
+        <p id="fact-marathon">—</p>
+      </div>
+      <div class="highlight">
+        <h3>Biggest day</h3>
+        <p id="fact-day">—</p>
+      </div>
+    </div>
     <p class="stats-note">Updates automatically, straight from the game.</p>
   </div>
 </section>
@@ -319,6 +358,15 @@
   var STATS_URL = "https://game-manager-production-api.onrender.com/v1/games/MatatuMadness/public-stats";
   var listEl = document.getElementById("leaderboard-list");
   var rowEl = document.getElementById("stats-row");
+  var factsEl = document.getElementById("fun-facts");
+
+  function formatDate(iso) {
+    return new Date(iso).toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric",
+      timeZone: "UTC",
+    });
+  }
 
   function escapeHtml(str) {
     var div = document.createElement("div");
@@ -335,6 +383,18 @@
     document.getElementById("stat-runs").textContent = data.totalRuns;
     document.getElementById("stat-playtime").textContent = (data.totalPlaytimeMinutes / 60).toFixed(1);
     rowEl.style.display = "";
+
+    document.getElementById("fact-avg").textContent = data.averageScore;
+    document.getElementById("fact-dedicated").textContent = data.mostDedicated
+      ? data.mostDedicated.username + " (" + data.mostDedicated.runs + " runs)"
+      : "—";
+    document.getElementById("fact-marathon").textContent = data.longestRun
+      ? data.longestRun.username + " — " + data.longestRun.durationMinutes + " min"
+      : "—";
+    document.getElementById("fact-day").textContent = data.busiestDay
+      ? formatDate(data.busiestDay.date) + " (" + data.busiestDay.runs + " runs)"
+      : "—";
+    factsEl.style.display = "";
 
     if (!data.leaderboard || data.leaderboard.length === 0) {
       listEl.innerHTML = '<li class="leaderboard-status">No runs yet &mdash; be the first.</li>';
