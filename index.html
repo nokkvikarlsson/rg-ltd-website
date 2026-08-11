@@ -326,8 +326,8 @@
         <p id="fact-dedicated">—</p>
       </div>
       <div class="highlight">
-        <h3>Marathon run</h3>
-        <p id="fact-marathon">—</p>
+        <h3>Obstacles dodged</h3>
+        <p id="fact-total-score">—</p>
       </div>
       <div class="highlight">
         <h3>Biggest day</h3>
@@ -388,9 +388,8 @@
     document.getElementById("fact-dedicated").textContent = data.mostDedicated
       ? data.mostDedicated.username + " (" + data.mostDedicated.runs + " runs)"
       : "—";
-    document.getElementById("fact-marathon").textContent = data.longestRun
-      ? data.longestRun.username + " — " + data.longestRun.durationMinutes + " min"
-      : "—";
+    document.getElementById("fact-total-score").textContent =
+      typeof data.totalScore === "number" ? data.totalScore.toLocaleString() : "—";
     document.getElementById("fact-day").textContent = data.busiestDay
       ? formatDate(data.busiestDay.date) + " (" + data.busiestDay.runs + " runs)"
       : "—";
