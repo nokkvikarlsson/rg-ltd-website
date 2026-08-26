@@ -153,98 +153,17 @@
   footer a {
     color: var(--muted);
   }
-  .stats-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-    margin: 24px 0 28px;
-  }
-  .stat-card {
-    background: var(--panel);
-    border-radius: 12px;
-    padding: 18px;
-    text-align: center;
-  }
-  .stat-number {
-    font-size: 26px;
-    font-weight: 700;
-    margin: 0 0 4px;
-  }
-  .stat-label {
-    margin: 0;
-    color: var(--muted);
-    font-size: 13px;
-  }
-  .leaderboard {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    background: var(--panel);
-    border-radius: 12px;
-    overflow: hidden;
-  }
-  .leaderboard-row {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 12px 18px;
-    font-size: 15px;
-  }
-  .leaderboard-row + .leaderboard-row {
-    border-top: 1px solid #eceef1;
-  }
-  .lb-rank {
-    width: 22px;
-    flex-shrink: 0;
-    font-weight: 700;
-    color: var(--muted);
-    font-size: 13px;
-  }
-  .leaderboard-row:nth-child(1) .lb-rank { color: var(--gold); }
-  .leaderboard-row:nth-child(2) .lb-rank { color: #9aa4b2; }
-  .leaderboard-row:nth-child(3) .lb-rank { color: #b08d57; }
-  .lb-name {
-    flex: 1;
-    font-weight: 600;
-  }
-  .lb-score {
-    font-weight: 700;
-    color: var(--blue);
-  }
-  .leaderboard-status {
-    padding: 18px;
-    text-align: center;
-    color: var(--muted);
-    font-size: 14px;
-  }
-  .stats-note {
-    margin-top: 14px;
-    color: var(--muted);
-    font-size: 13px;
-  }
-  .fun-facts {
+  .brand-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 16px;
-    margin: 20px 0 0;
+    margin-top: 24px;
   }
-  .fun-facts .highlight h3 {
-    font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: .5px;
-    color: var(--muted);
-    font-weight: 600;
-  }
-  .fun-facts .highlight p {
+  .brand-grid .highlight h3 {
     font-size: 15px;
-    color: var(--ink);
-    font-weight: 600;
   }
   @media (max-width: 560px) {
-    .stats-row {
-      grid-template-columns: 1fr;
-    }
-    .fun-facts {
+    .brand-grid {
       grid-template-columns: 1fr;
     }
   }
@@ -298,44 +217,26 @@
 
 <section>
   <div class="wrap">
-    <h2>Live leaderboard</h2>
-    <p>Live scores straight from Matatu Madness's closed beta.</p>
-    <div class="stats-row" id="stats-row" style="display:none;">
-      <div class="stat-card">
-        <p class="stat-number" id="stat-players">—</p>
-        <p class="stat-label">Players</p>
+    <h2>For brands</h2>
+    <p>Brands reach players inside the game itself, not beside it. Four ways in:</p>
+    <div class="brand-grid">
+      <div class="highlight">
+        <h3>In-game billboards</h3>
+        <p>Your brand placed inside the run, where players are already looking.</p>
       </div>
-      <div class="stat-card">
-        <p class="stat-number" id="stat-runs">—</p>
-        <p class="stat-label">Runs played</p>
+      <div class="highlight">
+        <h3>Sponsored challenges</h3>
+        <p>Players compete for your prize. They opt in and play to win it.</p>
       </div>
-      <div class="stat-card">
-        <p class="stat-number" id="stat-playtime">—</p>
-        <p class="stat-label">Hours played</p>
+      <div class="highlight">
+        <h3>Branded rewards</h3>
+        <p>Codes, airtime, or data, delivered to the player in-game.</p>
+      </div>
+      <div class="highlight">
+        <h3>Campaign report</h3>
+        <p>A report at the end showing participation and claims.</p>
       </div>
     </div>
-    <ol class="leaderboard" id="leaderboard-list">
-      <li class="leaderboard-status">Loading live stats&hellip;</li>
-    </ol>
-    <div class="fun-facts" id="fun-facts" style="display:none;">
-      <div class="highlight">
-        <h3>Average score</h3>
-        <p id="fact-avg">—</p>
-      </div>
-      <div class="highlight">
-        <h3>Most dedicated</h3>
-        <p id="fact-dedicated">—</p>
-      </div>
-      <div class="highlight">
-        <h3>Obstacles dodged</h3>
-        <p id="fact-total-score">—</p>
-      </div>
-      <div class="highlight">
-        <h3>Biggest day</h3>
-        <p id="fact-day">—</p>
-      </div>
-    </div>
-    <p class="stats-note">Updates automatically, straight from the game.</p>
   </div>
 </section>
 
@@ -353,80 +254,6 @@
     <p><a href="https://privacy.rg-ltd.com/">Privacy Policy</a></p>
   </div>
 </footer>
-
-<script>
-(function () {
-  var STATS_URL = "https://game-manager-production-api.onrender.com/v1/games/MatatuMadness/public-stats";
-  var listEl = document.getElementById("leaderboard-list");
-  var rowEl = document.getElementById("stats-row");
-  var factsEl = document.getElementById("fun-facts");
-
-  function formatDate(iso) {
-    return new Date(iso).toLocaleDateString(undefined, {
-      month: "short",
-      day: "numeric",
-      timeZone: "UTC",
-    });
-  }
-
-  function escapeHtml(str) {
-    var div = document.createElement("div");
-    div.textContent = str;
-    return div.innerHTML;
-  }
-
-  function renderError() {
-    listEl.innerHTML = '<li class="leaderboard-status">Live stats are warming up &mdash; check back in a moment.</li>';
-  }
-
-  function renderStats(data) {
-    document.getElementById("stat-players").textContent = data.totalPlayers;
-    document.getElementById("stat-runs").textContent = data.totalRuns;
-    document.getElementById("stat-playtime").textContent = (data.totalPlaytimeMinutes / 60).toFixed(1);
-    rowEl.style.display = "";
-
-    document.getElementById("fact-avg").textContent = data.averageScore;
-    document.getElementById("fact-dedicated").textContent = data.mostDedicated
-      ? data.mostDedicated.username + " (" + data.mostDedicated.runs + " runs)"
-      : "—";
-    document.getElementById("fact-total-score").textContent =
-      typeof data.totalScore === "number" ? data.totalScore.toLocaleString() : "—";
-    document.getElementById("fact-day").textContent = data.busiestDay
-      ? formatDate(data.busiestDay.date) + " (" + data.busiestDay.runs + " runs)"
-      : "—";
-    factsEl.style.display = "";
-
-    if (!data.leaderboard || data.leaderboard.length === 0) {
-      listEl.innerHTML = '<li class="leaderboard-status">No runs yet &mdash; be the first.</li>';
-      return;
-    }
-
-    listEl.innerHTML = data.leaderboard
-      .map(function (entry, i) {
-        return (
-          '<li class="leaderboard-row">' +
-          '<span class="lb-rank">' + (i + 1) + '</span>' +
-          '<span class="lb-name">' + escapeHtml(entry.username) + '</span>' +
-          '<span class="lb-score">' + entry.value + '</span>' +
-          '</li>'
-        );
-      })
-      .join("");
-  }
-
-  var controller = new AbortController();
-  var timeout = setTimeout(function () { controller.abort(); }, 15000);
-
-  fetch(STATS_URL, { signal: controller.signal })
-    .then(function (res) {
-      clearTimeout(timeout);
-      if (!res.ok) throw new Error("bad response");
-      return res.json();
-    })
-    .then(renderStats)
-    .catch(renderError);
-})();
-</script>
 
 </body>
 </html>
