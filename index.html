@@ -154,17 +154,21 @@
     color: var(--muted);
   }
   .brand-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 16px;
     margin-top: 24px;
+  }
+  .brand-grid .highlight {
+    flex: 0 0 calc((100% - 32px) / 3);
   }
   .brand-grid .highlight h3 {
     font-size: 15px;
   }
   @media (max-width: 560px) {
-    .brand-grid {
-      grid-template-columns: 1fr;
+    .brand-grid .highlight {
+      flex-basis: 100%;
     }
   }
 </style>
@@ -209,7 +213,7 @@
       <div>
         <h3>Matatu Madness</h3>
         <p>A fast arcade game inspired by Kenya's matatu culture — our proof point for real, engaged players brands can reach.</p>
-        <a class="badge" href="https://play.google.com/apps/testing/com.renownglobal.matatumadness" target="_blank" rel="noopener" style="text-decoration:none;">Coming soon to Google Play</a>
+        <span class="badge">Coming soon to Google Play</span>
       </div>
     </div>
   </div>
